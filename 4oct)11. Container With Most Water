@@ -1,0 +1,331 @@
+🔎 Problem Statement
+You are given an integer array height of length n.
+Each element represents the height of a vertical line drawn at coordinate (i, height[i]).
+
+You need to choose two lines such that the container formed between them can hold the maximum water.
+
+⚠️ The container’s area =
+
+Area
+=
+min
+⁡
+(
+ℎ
+𝑒
+𝑖
+𝑔
+ℎ
+𝑡
+[
+𝑖
+]
+,
+ℎ
+𝑒
+𝑖
+𝑔
+ℎ
+𝑡
+[
+𝑗
+]
+)
+×
+(
+𝑗
+−
+𝑖
+)
+Area=min(height[i],height[j])×(j−i)
+Return the maximum area.
+
+1️⃣ Brute Force (Recursive Thinking)
+At every pair (i, j) (where i < j), compute area and track maximum.
+
+Recurrence
+arduino
+Copy code
+maxArea(i, j) = max( min(height[i], height[j]) * (j - i),
+                     maxArea(i+1, j),
+                     maxArea(i, j-1) )
+Complexity
+Time: 
+𝑂
+(
+𝑛
+2
+)
+O(n 
+2
+ ) (checking all pairs).
+
+Space: 
+𝑂
+(
+1
+)
+O(1).
+
+2️⃣ Memoization (Top-Down DP)
+We can memoize dp[i][j] = maximum area possible between i and j.
+
+cpp
+Copy code
+class Solution {
+public:
+    int solve(int i, int j, vector<int>& h, vector<vector<int>>& dp) {
+        if (i >= j) return 0;
+        if (dp[i][j] != -1) return dp[i][j];
+        
+        int area = min(h[i], h[j]) * (j - i);
+        int skipLeft = solve(i+1, j, h, dp);
+        int skipRight = solve(i, j-1, h, dp);
+        
+        return dp[i][j] = max({area, skipLeft, skipRight});
+    }
+    
+    int maxArea(vector<int>& h) {
+        int n = h.size();
+        vector<vector<int>> dp(n, vector<int>(n, -1));
+        return solve(0, n-1, h, dp);
+    }
+};
+Time: 
+𝑂
+(
+𝑛
+2
+)
+O(n 
+2
+ )
+
+Space: 
+𝑂
+(
+𝑛
+2
+)
+O(n 
+2
+ )
+
+⚠️ Still too slow for n = 10^5.
+
+3️⃣ Tabulation (Bottom-Up DP)
+Fill table iteratively. Not practical here since it’s still 
+𝑂
+(
+𝑛
+2
+)
+O(n 
+2
+ ).
+We need optimization.
+
+4️⃣ Optimal Approach → Two Pointers
+This is the trick:
+
+Start with left=0, right=n-1.
+
+Compute area.
+
+Move the pointer at smaller height inward.
+Why? Because moving the taller side never helps (width decreases and height can’t increase by keeping the shorter one).
+
+Algorithm
+Initialize left=0, right=n-1, maxArea=0.
+
+While left < right:
+
+Calculate area = min(height[left], height[right]) * (right - left)
+
+Update maxArea.
+
+If height[left] < height[right], left++, else right--.
+
+Return maxArea.
+
+🧾 Optimal C++ Code
+cpp
+Copy code
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int left = 0, right = height.size() - 1;
+        int maxArea = 0;
+
+        while (left < right) {
+            int h = min(height[left], height[right]);
+            int w = right - left;
+            maxArea = max(maxArea, h * w);
+
+            // Move the pointer with smaller height
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+
+        return maxArea;
+    }
+};
+✅ Example Dry Run
+Input: height = [1,8,6,2,5,4,8,3,7]
+
+left=0, right=8 → area = min(1,7)*8 = 8
+
+left=1, right=8 → area = min(8,7)*7 = 49 ✅
+
+left=1, right=7 → area = min(8,3)*6 = 18
+
+left=1, right=6 → area = min(8,8)*5 = 40
+
+left=1, right=5 → area = min(8,4)*4 = 16
+
+left=1, right=4 → area = min(8,5)*3 = 15
+
+left=1, right=3 → area = min(8,2)*2 = 4
+
+left=1, right=2 → area = min(8,6)*1 = 6
+
+👉 Max = 49
+
+📊 Complexity
+Time: 
+𝑂
+(
+𝑛
+)
+O(n) (one pass).
+
+Space: 
+𝑂
+(
+1
+)
+O(1).
+
+🌟 Pattern Recognition (Interview Tip)
+This is a two-pointer shrink pattern:
+
+Start wide → move inward → eliminate impossible cases.
+
+Similar problems:
+
+Trapping Rain Water
+
+Maximize Distance to Closest Person
+
+Container with K most water variants
+
+
+
+
+
+Perfect 👍 Let’s do a step-by-step annotated dry run inside the code for
+Leetcode 11 – Container With Most Water.
+
+We’ll trace how the two pointers move and update maxArea.
+
+🧾 C++ Code with Inline Dry Run
+class Solution {
+public:
+    int maxArea(vector<int>& height) {
+        int left = 0;                     // start pointer
+        int right = height.size() - 1;    // end pointer
+        int maxArea = 0;
+
+        // Example: height = [1,8,6,2,5,4,8,3,7]
+        while (left < right) {
+            int h = min(height[left], height[right]);
+            int w = right - left;
+            int area = h * w;
+
+            // Dry run log
+            cout << "Left=" << left << "(" << height[left] << "), "
+                 << "Right=" << right << "(" << height[right] << "), "
+                 << "Width=" << w << ", Height=" << h
+                 << " => Area=" << area << endl;
+
+            maxArea = max(maxArea, area);
+
+            // Move pointer with smaller height
+            if (height[left] < height[right]) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return maxArea;
+    }
+};
+
+🔎 Dry Run for Input:
+
+height = [1,8,6,2,5,4,8,3,7]
+
+Step by step:
+
+Left=0(1), Right=8(7)
+
+Width=8, Height=min(1,7)=1 → Area=8
+
+Move left++
+
+Left=1(8), Right=8(7)
+
+Width=7, Height=min(8,7)=7 → Area=49 ✅ (max so far)
+
+Move right--
+
+Left=1(8), Right=7(3)
+
+Width=6, Height=min(8,3)=3 → Area=18
+
+Move right--
+
+Left=1(8), Right=6(8)
+
+Width=5, Height=min(8,8)=8 → Area=40
+
+Move right--
+
+Left=1(8), Right=5(4)
+
+Width=4, Height=min(8,4)=4 → Area=16
+
+Move right--
+
+Left=1(8), Right=4(5)
+
+Width=3, Height=min(8,5)=5 → Area=15
+
+Move right--
+
+Left=1(8), Right=3(2)
+
+Width=2, Height=min(8,2)=2 → Area=4
+
+Move right--
+
+Left=1(8), Right=2(6)
+
+Width=1, Height=min(8,6)=6 → Area=6
+
+Move right--
+
+➡️ Loop ends (left >= right).
+
+✅ Final Answer
+
+maxArea = 49
+
+🧠 Key Insight from Dry Run
+
+Always shrink the pointer at the smaller height.
+
+Largest area found when choosing height[1]=8 and height[8]=7.
