@@ -1,0 +1,128 @@
+🧩 Problem Statement
+You are given an n x n matrix maze where:
+
+maze[i][j] == 1 means the cell is open.
+
+maze[i][j] == 0 means the cell is blocked.
+
+The rat starts at (0, 0) and must reach (n-1, n-1).
+You can move in 4 directions:
+
+D → Down (i+1, j)
+
+L → Left (i, j-1)
+
+R → Right (i, j+1)
+
+U → Up (i-1, j)
+
+Return all possible paths in lexicographical order.
+
+⚙️ Approach — Backtracking
+Intuition
+You explore all possible paths recursively.
+
+Each move is valid only if:
+
+It stays inside the grid.
+
+It lands on a cell with 1.
+
+That cell is not visited already.
+
+Once you reach the destination (n-1, n-1), store the path string.
+
+🧠 Steps (Backtracking Template)
+1. Choice: Move in one of the 4 directions (D, L, R, U).
+2. Constraints: Must be within bounds, cell == 1, and not visited.
+3. Goal: If (i, j) == destination → record the current path.
+4. Backtrack: After exploring, unmark the cell as visited.
+
+💻 Code Implementation (Fully Annotated)
+cpp
+Copy code
+#include <bits/stdc++.h>
+using namespace std;
+
+class Solution {
+  public:
+    // Helper function to explore all paths recursively
+    void solve(int i, int j, vector<vector<int>>& maze, int n, 
+               vector<vector<int>>& vis, string path, vector<string>& res) {
+        
+        // Base case: reached destination
+        if (i == n-1 && j == n-1) {
+            res.push_back(path);
+            return;
+        }
+        
+        // Directions: D, L, R, U
+        int di[] = {+1, 0, 0, -1};
+        int dj[] = {0, -1, +1, 0};
+        string dir = "DLRU";  // To maintain lexicographical order
+        
+        for (int k = 0; k < 4; k++) {
+            int nexti = i + di[k];
+            int nextj = j + dj[k];
+            
+            // Check bounds, open path, and unvisited
+            if (nexti >= 0 && nextj >= 0 && nexti < n && nextj < n &&
+                !vis[nexti][nextj] && maze[nexti][nextj] == 1) {
+                
+                vis[i][j] = 1;  // mark current cell as visited
+                
+                // explore next cell
+                solve(nexti, nextj, maze, n, vis, path + dir[k], res);
+                
+                vis[i][j] = 0;  // backtrack (unmark)
+            }
+        }
+    }
+
+    vector<string> ratInMaze(vector<vector<int>>& maze) {
+        int n = maze.size();
+        vector<string> res;
+        
+        // if start or end blocked
+        if (maze[0][0] == 0 || maze[n-1][n-1] == 0)
+            return res;
+        
+        vector<vector<int>> vis(n, vector<int>(n, 0));
+        solve(0, 0, maze, n, vis, "", res);
+        return res;
+    }
+};
+🧩 Dry Run Example
+Input:
+csharp
+Copy code
+maze = [
+  [1, 0, 0, 0],
+  [1, 1, 0, 1],
+  [0, 1, 0, 0],
+  [1, 1, 1, 1]
+]
+Step-by-step:
+Step	Position	Move	Path	Comment
+1	(0,0)	Start	""	Begin
+2	(1,0)	D	"D"	Move down
+3	(1,1)	R	"DR"	Move right
+4	(2,1)	D	"DRD"	Move down
+5	(3,1)	D	"DRDD"	Move down
+6	(3,2)	R	"DRDDR"	Move right
+7	(3,3)	R	"DRDDRR"	Destination reached ✅
+
+Result → ["DRDDRR"]
+
+🧮 Complexity Analysis
+Type	Complexity	Explanation
+Time	O(4^(N*N))	Each cell has 4 possible moves in recursion tree
+Space	O(N*N)	Visited matrix + recursion stack
+
+🎯 Key Takeaways (Pattern Recognition)
+Concept	What to Remember
+Backtracking template	“Choose → Explore → Un-choose”
+Visiting cells	Always mark before recursion and unmark after
+Lexicographical order	Use DLRU direction order
+Grid movement	Use direction arrays di[], dj[]
+Typical pattern name	Pathfinding / Maze traversal / DFS with backtracking
